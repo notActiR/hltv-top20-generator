@@ -1,0 +1,29 @@
+# Local media & image assets (excluded from Git)
+assets/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+*.tmp

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HLTV Top 20 // 2026 卡片生成器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,900&family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark"></div>
+      <div class="topbar-title">
+        <span>HLTV TOP 20</span>
+        <span class="badge">2026 生成器</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <select id="presetSelect" class="select-input" title="切换预设模板"></select>
+      <button id="btnImportJson" class="btn btn-ghost" title="导入配置 JSON">导入配置</button>
+      <button id="btnExportJson" class="btn btn-ghost" title="导出配置 JSON">导出配置</button>
+      <button id="btnReset" class="btn btn-ghost" title="重置为 HLTV 2026 TOP 1 默认数据">重置</button>
+      <select id="exportScale" class="select-input compact" title="导出分辨率">
+        <option value="1">1x (1080×1260)</option>
+        <option value="2">2x 高清 (2160×2520)</option>
+        <option value="3">3x 超清 (3240×3780)</option>
+        <option value="4" selected>4x 4K 无损 (4320×5040)</option>
+      </select>
+      <button id="btnExportPng" class="btn btn-primary">导出 PNG</button>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Editor Sidebar -->
+    <aside class="editor-panel">
+      <nav class="tabs" id="editorTabs">
+        <button class="tab active" data-tab="basic">基础 &amp; 主题</button>
+        <button class="tab" data-tab="media">图片素材</button>
+        <button class="tab" data-tab="awards">奖项 &amp; 荣誉</button>
+        <button class="tab" data-tab="stats">个人数据</button>
+        <button class="tab" data-tab="notable">Notable</button>
+      </nav>
+
+      <div class="tab-content-wrap">
+        <!-- Tab 1: Basic & Theme -->
+        <section class="tab-pane active" data-pane="basic">
+          <div class="section-group">
+            <h3 class="group-title">选手 / 角色信息</h3>
+            <div class="form-grid two-col">
+              <label class="field">
+                <span>选手 ID (大标题)</span>
+                <input type="text" id="inPlayerName" placeholder="ZYWOO" />
+              </label>
+              <label class="field">
+                <span>排名角标</span>
+                <input type="text" id="inRank" placeholder="#1" />
+              </label>
+            </div>
+            <div class="form-grid two-col">
+              <label class="field">
+                <span>姓名 / 副标题</span>
+                <input type="text" id="inRealName" placeholder="Mathieu Herbaut" />
+              </label>
+              <label class="field">
+                <span>年龄 / 标签</span>
+                <input type="text" id="inAge" placeholder="26 years" />
+              </label>
+            </div>
+            <div class="form-grid two-col">
+              <label class="field">
+                <span>战队 / 阵营</span>
+                <input type="text" id="inTeam" placeholder="Vitality" />
+              </label>
+              <label class="field">
+                <span>国旗 / 图标 (Emoji)</span>
+                <input type="text" id="inFlag" placeholder="🇫🇷" />
+              </label>
+            </div>
+          </div>
+
+          <div class="section-group">
+            <h3 class="group-title">右下角品牌与年份</h3>
+            <div class="form-grid two-col">
+              <label class="field">
+                <span>主品牌 (左)</span>
+                <input type="text" id="inBrandLeft" placeholder="HLTV" />
+              </label>
+              <label class="field">
+                <span>副品牌 (右，可留空)</span>
+                <input type="text" id="inBrandRight" placeholder="1XBET" />
+              </label>
+            </div>
+            <label class="field">
+              <span>底部标语</span>
+              <input type="text" id="inFooterText" placeholder="HLTV TOP 20 // 2026" />
+            </label>
+          </div>
+
+          <div class="section-group">
+            <h3 class="group-title">配色主题</h3>
+            <div class="theme-swatches" id="themeSwatches"></div>
+            <div class="form-grid three-col">
+              <label class="field color-field">
+                <span>主强调色</span>
+                <input type="color" id="inAccent" />
+              </label>
+              <label class="field color-field">
+                <span>高光色</span>
+                <input type="color" id="inAccentBright" />
+              </label>
+              <label class="field color-field">
+                <span>卡片底色</span>
+                <input type="color" id="inPanelBg" />
+              </label>
+            </div>
+            <label class="field">
+              <span>卡片不透明度 <strong id="valPanelOpacity">84%</strong></span>
+              <input type="range" id="inPanelOpacity" min="0.4" max="1" step="0.02" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Tab 2: Media -->
+        <section class="tab-pane" data-pane="media">
+          <div class="section-group">
+            <h3 class="group-title">右侧立绘 / 选手照片 (透明立绘 / X 原画二创)</h3>
+            <div class="subtab-row" id="portraitCategoryTabs">
+              <button type="button" class="subtab active" data-cat="transparent">透明立绘 (12)</button>
+              <button type="button" class="subtab" data-cat="xhd">X 高清原画 &amp; 二创 (12)</button>
+            </div>
+            <div class="portrait-preset-grid" id="portraitPresetGrid"></div>
+            <div class="portrait-preset-grid" id="xHdPresetGrid" style="display:none;"></div>
+            <div class="upload-row">
+              <label class="btn btn-secondary upload-btn">
+                上传自定义立绘 / 照片
+                <input type="file" id="filePortrait" accept="image/*" hidden />
+              </label>
+              <button class="btn btn-ghost" id="btnClearPortrait">清除</button>
+              <button class="btn btn-ghost" id="btnResetPortrait">居中复位</button>
+            </div>
+            <p class="hint">推荐使用透明背景 PNG，也可直接在右侧画布上按住拖动调整位置。</p>
+
+            <label class="field">
+              <span>水平位移 X <strong id="valPortraitX">0</strong></span>
+              <input type="range" id="inPortraitX" min="-500" max="500" step="2" />
+            </label>
+            <label class="field">
+              <span>垂直位移 Y <strong id="valPortraitY">0</strong></span>
+              <input type="range" id="inPortraitY" min="-500" max="500" step="2" />
+            </label>
+            <label class="field">
+              <span>缩放比例 <strong id="valPortraitScale">100%</strong></span>
+              <input type="range" id="inPortraitScale" min="0.3" max="2.4" step="0.02" />
+            </label>
+
+            <div class="toggle-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="inPortraitFlipX" />
+                <span>水平镜像翻转</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="inPortraitInFront" />
+                <span>允许立绘覆盖卡片（关闭则永不挡文字）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="section-group">
+            <h3 class="group-title">全局背景图 (内置 / 自定义)</h3>
+            <div class="bg-preset-grid" id="bgPresetGrid"></div>
+            <div class="upload-row">
+              <label class="btn btn-secondary upload-btn">
+                上传自定义背景图
+                <input type="file" id="fileBackground" accept="image/*" hidden />
+              </label>
+              <button class="btn btn-ghost" id="btnClearBackground">清除</button>
+            </div>
+            <label class="field">
+              <span>背景模糊 <strong id="valBgBlur">6px</strong></span>
+              <input type="range" id="inBgBlur" min="0" max="24" step="1" />
+            </label>
+            <label class="field">
+              <span>背景亮度 <strong id="valBgBrightness">45%</strong></span>
+              <input type="range" id="inBgBrightness" min="0.1" max="1.2" step="0.05" />
+            </label>
+          </div>
+
+          <div class="section-group">
+            <h3 class="group-title">顶部战队 / 终末地阵营 Logo 水印 &amp; 署名</h3>
+            <div class="subtab-row" id="logoCategoryTabs">
+              <button type="button" class="subtab active" data-cat="factions">终末地阵营 (8)</button>
+              <button type="button" class="subtab" data-cat="teams">CS2 战队 (16)</button>
+            </div>
+            <div class="team-logo-grid" id="factionLogoGrid"></div>
+            <div class="team-logo-grid" id="teamLogoGrid" style="display:none;"></div>
+            <div class="upload-row">
+              <label class="btn btn-secondary upload-btn">
+                上传自定义 Logo
+                <input type="file" id="fileTeamLogo" accept="image/*" hidden />
+              </label>
+              <button class="btn btn-ghost" id="btnClearTeamLogo">清除</button>
+            </div>
+            <label class="field">
+              <span>Logo 透明度 <strong id="valTeamLogoOpacity">28%</strong></span>
+              <input type="range" id="inTeamLogoOpacity" min="0.05" max="0.9" step="0.02" />
+            </label>
+            <label class="field">
+              <span>右上角水印文字 (可留空)</span>
+              <input type="text" id="inWatermarkText" placeholder="例如：你的 B站 / 社交媒体 ID" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Tab 3: Awards & Team Achievements -->
+        <section class="tab-pane" data-pane="awards">
+          <div class="section-group">
+            <h3 class="group-title">MVP &amp; EVP 奖项 (每行一项)</h3>
+            <label class="field">
+              <span>MVP AWARDS</span>
+              <textarea id="inMvpAwards" rows="5" placeholder="每行一个赛事名称"></textarea>
+            </label>
+            <label class="field">
+              <span>EVP AWARDS</span>
+              <textarea id="inEvpAwards" rows="4" placeholder="每行一个赛事名称"></textarea>
+            </label>
+          </div>
+
+          <div class="section-group">
+            <h3 class="group-title">NOTABLE TEAM ACHIEVEMENTS (每行一项)</h3>
+            <label class="field">
+              <span>1ST 冠军</span>
+              <textarea id="inAchFirst" rows="5"></textarea>
+            </label>
+            <label class="field">
+              <span>2ND 亚军</span>
+              <textarea id="inAchSecond" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>3RD 季军</span>
+              <textarea id="inAchThird" rows="3"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <!-- Tab 4: Personal Stats -->
+        <section class="tab-pane" data-pane="stats">
+          <div class="section-group">
+            <h3 class="group-title">PERSONAL STATS 柱状图</h3>
+            <label class="field">
+              <span>AVERAGE 基准线位置 <strong id="valAvgPos">48%</strong></span>
+              <input type="range" id="inAvgPos" min="0.15" max="0.85" step="0.01" />
+            </label>
+
+            <div id="statsList" class="stats-editor-list"></div>
+
+            <button id="btnAddStat" class="btn btn-secondary full-width">+ 添加数据项</button>
+          </div>
+        </section>
+
+        <!-- Tab 5: Notable Stats -->
+        <section class="tab-pane" data-pane="notable">
+          <div class="section-group">
+            <h3 class="group-title">NOTABLE STATS (每行一条)</h3>
+            <label class="field">
+              <span>左栏数据</span>
+              <textarea id="inNotableLeft" rows="10"></textarea>
+            </label>
+            <label class="field">
+              <span>右栏数据</span>
+              <textarea id="inNotableRight" rows="10"></textarea>
+            </label>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Right Preview Canvas -->
+    <section class="preview-stage">
+      <div class="canvas-shell" id="canvasShell">
+        <canvas id="cardCanvas"></canvas>
+      </div>
+      <div class="preview-footer">
+        <span>提示：上传立绘后，可在画布上 <strong>拖拽移动</strong> 立绘位置，按住 <strong>Shift + 滚轮</strong> 缩放立绘</span>
+        <span id="statusText" class="status-pill">实时预览 · 1080×1260</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="presets.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
