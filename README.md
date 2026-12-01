@@ -1,5 +1,7 @@
 # HLTV Top 20 Card Generator (2025 / 2026)
 
+在线体验（GitHub Pages）：https://notactir.github.io/hltv-top20-generator/
+
 一款纯前端、零构建依赖的 **HLTV Top 20 风格数据卡片生成器**，支持制作 CS2 选手 Top 20 卡片或任意二次元/自定义角色数据卡片，最高支持 **4K 无损 PNG（`4320 × 5040`）** 导出。
 
 ## 功能特性
